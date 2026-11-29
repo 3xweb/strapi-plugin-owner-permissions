@@ -3,18 +3,18 @@
 Owner Permissions limits access to user-generated content on the Strapi REST
 Content API. The plugin can identify the owner in two ways:
 
-- **Direct ownership** (`ownerPath: 'owner'`). A training plan stores a
-  relation to the user who owns it.
-- **Ownership through a parent** (`ownerPath: 'plan.owner'`). A workout
-  session stores a relation to its plan. The plugin checks the owner of that
-  plan, so the session belongs to the same user.
+- **Direct ownership** (`ownerPath: 'owner'`). A record links directly to
+  the user who owns it.
+- **Ownership through a parent** (`ownerPath: 'parent.owner'`). A child
+  record links to a parent record. The plugin follows that link and uses
+  the parent's owner to decide who can access the child.
 
 Configure the ownership path in the backend for each collection. Then open
 **Settings → Users & Permissions → Roles** and enable the native permission
 for the action. On the same page, click the gear next to that action, enable
 **Only own records** in **Advanced settings**, and save the ownership rules.
 The backend also defines which related details the API may return with
-`populate`, such as a plan's workout history. See
+`populate`, such as a parent's list of child records. See
 [Opt-in collection profiles](#opt-in-collection-profiles) for a complete example.
 
 ## Installation
@@ -155,13 +155,13 @@ profile under `config.collections`:
   enabled: true,
   config: {
     collections: {
-      'api::plan.plan': {
+      'api::parent.parent': {
         ownerPath: 'owner',
-        populate: { image: true, parts: { exercise: true }, logs: true },
+        populate: { children: true },
       },
-      'api::log.log': {
-        ownerPath: 'plan.owner',
-        populate: { plan: true },
+      'api::child.child': {
+        ownerPath: 'parent.owner',
+        populate: { parent: true },
       },
     },
   },
