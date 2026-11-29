@@ -1,5 +1,5 @@
 {
-  "version": "0.1.1",
+  "version": "0.2.0",
   "keywords": [
     "strapi",
     "strapi-plugin",
@@ -29,7 +29,7 @@
     "verify": "strapi-plugin verify",
     "test:ts:front": "tsc -p admin/tsconfig.json",
     "test:ts:back": "tsc -p server/tsconfig.json",
-    "test:integration": "node --test test/integration.test.js",
+    "test:integration": "node --test test/*.test.js",
     "test:admin": "node --test admin-patch/roles-editor.test.cjs"
   },
   "devDependencies": {

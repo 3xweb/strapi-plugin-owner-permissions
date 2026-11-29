@@ -136,6 +136,50 @@ the mapping configuration from plugins.js, and re-create the rules in the Roles
 screen before making the REST API available. The plugin refuses to start with the
 old configuration still present.
 
+### Opt-in collection profiles
+
+Applications with a fixed REST relation graph can configure a collection
+profile under `config.collections`:
+
+```ts
+'owner-permissions': {
+  enabled: true,
+  config: {
+    collections: {
+      'api::plan.plan': {
+        ownerPath: 'owner',
+        populate: { image: true, parts: { exercise: true }, logs: true },
+      },
+      'api::log.log': {
+        ownerPath: 'plan.owner',
+        populate: { plan: true },
+      },
+    },
+  },
+},
+```
+
+An opted-in collection denies Content API document operations until a role rule
+explicitly grants the requested action. Provision those role rules before
+making the collection available. The native Users & Permissions route grant
+also remains required. A derived path uses one to-one or many-to-one parent
+relation to another opted-in collection with a direct owner. Supply the parent
+`documentId` as a string when creating a child. Client updates cannot move a
+child to another parent or mutate the inverse relation from the parent.
+
+The caller can populate the listed paths explicitly. Wildcards, nested filters
+and sorts, and client filters and sorts on relations are rejected. Filter by
+scalar fields such as `documentId`; the server applies ownership before
+retrieval and pagination. The reciprocal edge of the derived parent may be
+listed for population if Strapi's inverse relationship matches.
+
+Other inbound schema relations are rejected during startup. A private reverse
+relation on the Users & Permissions user is allowed when the application
+blocks its exposure and mutation on the source User API. Keep custom API routes
+that bypass the Document Service scoped to the caller and prevent them from
+changing protected relationships. The application must preserve owner and
+parent relationships while a Content API operation is in progress.
+
 ## Test locally
 
 Run `npm run test:integration` with Strapi 5, Users & Permissions and
