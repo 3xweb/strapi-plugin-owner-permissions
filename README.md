@@ -1,12 +1,21 @@
 # Owner Permissions for Strapi 5
 
-Limit user-generated content to its owner on the Strapi REST Content API.
-Enable standard actions in **Settings → Users & Permissions → Roles**. On the
-same role edit page, expand an eligible collection and click the gear next to
-an action. In the **Advanced settings** pane, enable **Only own records** and
-save the ownership rules. The owner field identifies the stored relationship
-between each record and its owner. Enable the native action permission as well
-for users with that role to use the route.
+Owner Permissions limits access to user-generated content on the Strapi REST
+Content API. The plugin can identify the owner in two ways:
+
+- **Direct ownership** (`ownerPath: 'owner'`). A training plan stores a
+  relation to the user who owns it.
+- **Ownership through a parent** (`ownerPath: 'plan.owner'`). A workout
+  session stores a relation to its plan. The plugin checks the owner of that
+  plan, so the session belongs to the same user.
+
+Configure the ownership path in the backend for each collection. Then open
+**Settings → Users & Permissions → Roles** and enable the native permission
+for the action. On the same page, click the gear next to that action, enable
+**Only own records** in **Advanced settings**, and save the ownership rules.
+The backend also defines which related details the API may return with
+`populate`, such as a plan's workout history. See
+[Opt-in collection profiles](#opt-in-collection-profiles) for a complete example.
 
 ## Installation
 
